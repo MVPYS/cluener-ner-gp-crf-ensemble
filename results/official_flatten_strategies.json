@@ -1,0 +1,44 @@
+[
+  {
+    "name": "clean4 k=2",
+    "flatten": "len",
+    "official_micro": 0.8157,
+    "official_macro": 0.8167,
+    "official_test_macro": 0.8197
+  },
+  {
+    "name": "clean4 k=2",
+    "flatten": "vote",
+    "official_micro": 0.8185,
+    "official_macro": 0.8197,
+    "official_test_macro": 0.823
+  },
+  {
+    "name": "clean4+CRF k=2.75",
+    "flatten": "len",
+    "official_micro": 0.8185,
+    "official_macro": 0.8187,
+    "official_test_macro": 0.822
+  },
+  {
+    "name": "clean4+CRF k=2.75",
+    "flatten": "vote",
+    "official_micro": 0.8199,
+    "official_macro": 0.8195,
+    "official_test_macro": 0.8227
+  },
+  {
+    "name": "w03_4 k=2",
+    "flatten": "len",
+    "official_micro": 0.8123,
+    "official_macro": 0.8139,
+    "official_test_macro": 0.8159
+  },
+  {
+    "name": "w03_4 k=2",
+    "flatten": "vote",
+    "official_micro": 0.8155,
+    "official_macro": 0.8149,
+    "official_test_macro": 0.8167
+  }
+]

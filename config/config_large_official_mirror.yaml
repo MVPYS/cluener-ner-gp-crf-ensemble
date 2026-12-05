@@ -1,0 +1,98 @@
+# ============================================================
+# Step 1.5 归因实验：官方配方镜像
+# 目的：在官方 CLUEbenchmark/CLUENER2020 baseline 的超参数下复现
+#       RoBERTa-wwm-large+CRF dev ≈ 0.80，验证剩余 ~7 分差距是否
+#       来自配方细节（fp16 / lr / epochs / 早停）。
+#
+# 官方 run_ner_crf.sh 关键参数（已逐行核对源码）：
+#   encoder lr=3e-5, CRF+分类头 lr=5e-5（默认 crf_learning_rate）
+#   num_train_epochs=5, warmup_proportion=0.1, weight_decay=0.01
+#   train batch=24, fp32（无 --fp16）, seed=42, 无早停
+#   有效 dropout = backbone 0.1 + 模型层 0.1 = 0.19（与我们一致）
+#
+# 用法：
+#   python scripts\train.py --config config\config_large_official_mirror.yaml ^
+#          --no-knowledge --no-weak-oversample
+# 评估：
+#   python scripts\evaluate.py --config config\config_large_official_mirror.yaml ^
+#          --checkpoint outputs\diag_official_mirror\best_model.pt --no-knowledge ^
+#          --output outputs\diag_official_mirror_result.json
+# ============================================================
+model:
+  encoder_name: "data/models/chinese-roberta-wwm-ext-large"
+  local_files_only: true
+  local_model_path: "data/models/chinese-roberta-wwm-ext-large"
+  hidden_size: 1024
+  dropout: 0.10                  # + backbone 0.1 = 0.19 有效 dropout，与官方一致
+  num_labels: 21
+  gradient_checkpointing: true   # 仅省显存，不影响数值
+  bilstm_enabled: false
+  bilstm_hidden_size: 256
+  bilstm_num_layers: 1
+  bilstm_dropout: 0.20
+  knowledge_dim: 128
+  word_embed_dim: 300
+  word_embed_path: "data/models/cc.zh.300.vec"
+  sememe_dim: 64
+  max_sememe_vocab: 5000
+  span_loss_weight: 0.0
+  aux_loss_weight: 0.0
+  word_inject_layer: 6
+  gazetteer_dim: 64
+  gazetteer_vocab: 8
+  gazetteer_weight: 0.1
+  gazetteer_word_enabled: false
+  geonames_dim: 128
+  geonames_weight: 0.1
+  geonames_data_dir: "data/geonames"
+  geonames_cache: "data/processed/geonames_cache.json"
+  scene_boundary_loss_weight: 0.0
+  rdrop_weight: 0.0
+  rdrop_dropout: 0.3
+  label_smoothing: 0.0
+
+training:
+  train_batch_size: 3
+  eval_batch_size: 8
+  gradient_accumulation_steps: 8     # effective batch = 24（对齐官方）
+  max_seq_length: 128
+  num_epochs: 5                      # 官方 5 epochs
+  encoder_lr: 3.0e-5                 # 官方 3e-5
+  other_lr: 5.0e-5                   # 官方 crf_learning_rate 默认 5e-5（CRF+分类头）
+  knowledge_lr: 1.0e-3
+  knowledge_warmup_epochs: 0
+  warmup_ratio: 0.1
+  cosine_schedule: false
+  cos_restart_steps: 2007
+  cos_restart_mult: 2
+  cos_eta_min: 1.0e-6
+  swa_start_epoch: 0
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  fp16: false                        # 官方 fp32
+  llrd_decay: 1.0
+  no_postprocess_eval: true
+  gate_ce_start: 0.02
+  gate_ce_end: 0.005
+  fgm_epsilon: 0.0
+  fgm_start_epoch: 2
+  ema_decay: 0.0
+  ema_start_f1: 0.5
+  avg_checkpoint_count: 0
+  avg_checkpoint_interval: 500
+  avg_checkpoint_min_f1: 0.5
+  avg_checkpoint_dir: "avg_checkpoints"
+  logging_steps: 10
+  eval_steps: 100
+  checkpoint_save_steps: 1000
+  early_stopping_patience: 0         # 官方无早停：训满 5 epochs，取 best
+  early_stopping_min_delta: 0.0
+  output_dir: "outputs/diag_official_mirror"
+  log_dir: "outputs/diag_official_mirror/logs"
+  seed: 42                           # 官方 seed=42
+
+data:
+  dataset_name: "cluener2020"
+  data_dir: "data/raw"
+  processed_dir: "data/processed"
+  download_url: "https://github.com/CLUEbenchmark/CLUENER2020"

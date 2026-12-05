@@ -1,0 +1,90 @@
+{
+  "train_nested": {
+    "total": 23971,
+    "contained": 2,
+    "partial": 1
+  },
+  "dev_gold_nested": {
+    "total": 3072,
+    "contained": 0,
+    "partial": 0
+  },
+  "pred_nested": {
+    "total": 3026,
+    "contained": 63,
+    "partial": 53
+  },
+  "gold_buckets": {
+    "exact": 2489,
+    "missed": 319,
+    "type_swap": 134,
+    "boundary": 130
+  },
+  "gold_buckets_per_type": {
+    "address": {
+      "exact": 242,
+      "missed": 69,
+      "boundary": 33,
+      "type_swap": 29
+    },
+    "name": {
+      "exact": 423,
+      "type_swap": 5,
+      "missed": 31,
+      "boundary": 6
+    },
+    "organization": {
+      "exact": 300,
+      "type_swap": 18,
+      "missed": 43,
+      "boundary": 6
+    },
+    "game": {
+      "exact": 257,
+      "boundary": 14,
+      "missed": 18,
+      "type_swap": 6
+    },
+    "scene": {
+      "missed": 26,
+      "exact": 149,
+      "boundary": 8,
+      "type_swap": 26
+    },
+    "book": {
+      "exact": 125,
+      "missed": 18,
+      "type_swap": 8,
+      "boundary": 3
+    },
+    "company": {
+      "exact": 312,
+      "missed": 35,
+      "boundary": 16,
+      "type_swap": 15
+    },
+    "position": {
+      "exact": 347,
+      "missed": 52,
+      "boundary": 29,
+      "type_swap": 5
+    },
+    "government": {
+      "missed": 14,
+      "exact": 213,
+      "boundary": 11,
+      "type_swap": 9
+    },
+    "movie": {
+      "exact": 121,
+      "missed": 13,
+      "type_swap": 13,
+      "boundary": 4
+    }
+  },
+  "fp_buckets": {
+    "spurious": 207,
+    "type_swap": 140,
+    "boundary": 180
+  }
+}

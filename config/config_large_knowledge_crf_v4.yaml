@@ -1,0 +1,95 @@
+# ============================================================
+# 知识增强 CRF v4：输入层注入（修编码器漂移）
+# 与 config_large_knowledge_crf.yaml 唯一区别 = knowledge_inject_input: true
+# 知识投影加到输入 embedding（Transformer 全局自适应，LEBERT/FLAT 路线）
+# 用法：
+#   python scripts\train.py --config config\config_large_knowledge_crf_v4.yaml ^
+#          --no-weak-oversample
+# 评估：
+#   python scripts\evaluate.py --config config\config_large_knowledge_crf_v4.yaml ^
+#          --checkpoint outputs\crf_char\seed42_knowledge_v4\best_model.pt ^
+#          --output outputs\crf_char\crf_char_knowledge_v4_result.json
+# ============================================================
+model:
+  encoder_name: "data/models/chinese-roberta-wwm-ext-large"
+  local_files_only: true
+  local_model_path: "data/models/chinese-roberta-wwm-ext-large"
+  hidden_size: 1024
+  dropout: 0.10
+  num_labels: 21
+  gradient_checkpointing: true
+  bilstm_enabled: false
+  bilstm_hidden_size: 256
+  bilstm_num_layers: 1
+  bilstm_dropout: 0.20
+  # === 知识增强配置（四通道） ===
+  knowledge_dim: 128
+  word_embed_dim: 300
+  word_embed_path: "data/models/cc.zh.300.vec"
+  sememe_dim: 64
+  max_sememe_vocab: 5000
+  word_inject_layer: 6
+  gazetteer_dim: 64
+  gazetteer_vocab: 8
+  gazetteer_weight: 0.1
+  gazetteer_word_enabled: true
+  geonames_dim: 128
+  geonames_weight: 0.1
+  geonames_data_dir: "data/geonames"
+  geonames_cache: "data/processed/geonames_cache.json"
+  # === v4 核心开关：输入层注入 ===
+  knowledge_inject_input: true
+  # === 知识系统自带的训练信号 ===
+  aux_loss_weight: 0.05
+  label_smoothing: 0.0
+  # === 其余辅助结构全部关闭 ===
+  span_loss_weight: 0.0
+  scene_boundary_loss_weight: 0.0
+  rdrop_weight: 0.0
+  rdrop_dropout: 0.3
+
+training:
+  train_batch_size: 4
+  eval_batch_size: 8
+  gradient_accumulation_steps: 8     # effective batch = 32
+  max_seq_length: 128
+  num_epochs: 20
+  encoder_lr: 2.0e-5
+  other_lr: 5.0e-5                   # CRF+分类头
+  knowledge_lr: 3.0e-4
+  knowledge_warmup_epochs: 1
+  warmup_ratio: 0.1
+  cosine_schedule: false
+  cos_restart_steps: 2007
+  cos_restart_mult: 2
+  cos_eta_min: 1.0e-6
+  swa_start_epoch: 0
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  fp16: false
+  llrd_decay: 1.0
+  no_postprocess_eval: true
+  gate_ce_start: 0.02
+  gate_ce_end: 0.005
+  fgm_epsilon: 0.0
+  fgm_start_epoch: 2
+  ema_decay: 0.0
+  ema_start_f1: 0.5
+  avg_checkpoint_count: 0
+  avg_checkpoint_interval: 500
+  avg_checkpoint_min_f1: 0.5
+  avg_checkpoint_dir: "avg_checkpoints"
+  logging_steps: 10
+  eval_steps: 100
+  checkpoint_save_steps: 1000
+  early_stopping_patience: 8
+  early_stopping_min_delta: 0.0
+  output_dir: "outputs/crf_char/seed42_knowledge_v4"
+  log_dir: "outputs/crf_char/seed42_knowledge_v4/logs"
+  seed: 42
+
+data:
+  dataset_name: "cluener2020"
+  data_dir: "data/raw"
+  processed_dir: "data/processed"
+  download_url: "https://github.com/CLUEbenchmark/CLUENER2020"

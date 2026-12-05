@@ -1,0 +1,12 @@
+{
+  "config": "config/config_large_clean_crf_fp32_final4.yaml",
+  "checkpoint": "outputs/crf_char/seed42_fp32_final4\\best_model.pt",
+  "dev_strict_micro": 0.8051,
+  "dev_p": 0.786,
+  "dev_r": 0.8252,
+  "official_macro": 0.8075,
+  "official_test_macro": 0.8102,
+  "tp": 2535,
+  "fp": 690,
+  "fn": 537
+}

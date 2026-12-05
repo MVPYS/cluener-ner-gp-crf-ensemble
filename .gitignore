@@ -1,0 +1,28 @@
+﻿# 大文件与训练产物
+outputs/
+data/models/
+data/openconcepts/
+data/geonames/
+data/processed/geonames_cache.*
+data/processed/openconcepts_cache.*
+data/processed/test_for_pred.json
+logs/
+*.pt
+*.npz
+*.bin
+*.vec
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# 临时文件
+temp_*.txt
+*.log
+
+# 系统
+.DS_Store
+Thumbs.db

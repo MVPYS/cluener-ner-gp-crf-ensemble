@@ -1,0 +1,44 @@
+# ============================================================
+# GlobalPointer 配置：RoBERTa-large + 多头指针解码（干净，无知识）
+# 参考: 苏剑林 GlobalPointer（RoPE + multi-label CE，阈值 0 解码）
+# 用法:
+#   python scripts\train_globalpointer.py --config config\config_large_globalpointer.yaml
+# 评估:
+#   python scripts\evaluate_globalpointer.py --config config\config_large_globalpointer.yaml ^
+#          --checkpoint outputs\gp_large_seed42\best_model.pt --output outputs\gp_result.json
+# ============================================================
+model:
+  encoder_name: "data/models/chinese-roberta-wwm-ext-large"
+  local_files_only: true
+  local_model_path: "data/models/chinese-roberta-wwm-ext-large"
+  hidden_size: 1024
+  dropout: 0.10
+  gradient_checkpointing: true
+  gp_inner_dim: 64          # 指针打分内部维度
+
+training:
+  train_batch_size: 4
+  eval_batch_size: 8
+  gradient_accumulation_steps: 8     # effective batch = 32
+  max_seq_length: 128
+  num_epochs: 20
+  encoder_lr: 2.0e-5
+  other_lr: 5.0e-5                   # GlobalPointer 头（新参数）用更大 lr
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  fp16: false                        # fp32（干净对照，显存约 6.5GB）
+  logging_steps: 10
+  eval_steps: 100
+  checkpoint_save_steps: 1000
+  early_stopping_patience: 8
+  early_stopping_min_delta: 0.0
+  output_dir: "outputs/gp_large_seed42"
+  log_dir: "outputs/gp_large_seed42/logs"
+  seed: 42
+
+data:
+  dataset_name: "cluener2020"
+  data_dir: "data/raw"
+  processed_dir: "data/processed"
+  download_url: "https://github.com/CLUEbenchmark/CLUENER2020"

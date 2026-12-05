@@ -1,0 +1,91 @@
+# ============================================================
+# Step 1 管线诊断：文献标准配方干净基线
+# RoBERTa-large + Linear + CRF
+# 关闭：知识增强 / BiLSTM / 全部辅助 loss / FGM / EMA / R-Drop
+#       / 弱类型过采样 / 后处理规则 / 分层学习率
+# 目标：确认 strict F1 能否达到文献水平 (~0.77+)
+# 用法：
+#   python scripts\train.py --config config\config_large_clean_crf.yaml \
+#          --no-knowledge --no-weak-oversample
+# ============================================================
+model:
+  encoder_name: "data/models/chinese-roberta-wwm-ext-large"
+  local_files_only: true
+  local_model_path: "data/models/chinese-roberta-wwm-ext-large"
+  hidden_size: 1024
+  dropout: 0.10
+  num_labels: 21
+  gradient_checkpointing: true
+  # BiLSTM 关闭（干净基线）
+  bilstm_enabled: false
+  bilstm_hidden_size: 256
+  bilstm_num_layers: 1
+  bilstm_dropout: 0.20
+  # 知识增强配置保留占位（配合 --no-knowledge 时不会被使用）
+  knowledge_dim: 128
+  word_embed_dim: 300
+  word_embed_path: "data/models/cc.zh.300.vec"
+  sememe_dim: 64
+  max_sememe_vocab: 5000
+  # 全部辅助 loss 归零
+  span_loss_weight: 0.0
+  aux_loss_weight: 0.0
+  word_inject_layer: 6
+  gazetteer_dim: 64
+  gazetteer_vocab: 8
+  gazetteer_weight: 0.1
+  gazetteer_word_enabled: false
+  geonames_dim: 128
+  geonames_weight: 0.1
+  geonames_data_dir: "data/geonames"
+  geonames_cache: "data/processed/geonames_cache.json"
+  scene_boundary_loss_weight: 0.0
+  rdrop_weight: 0.0
+  rdrop_dropout: 0.3
+  label_smoothing: 0.0
+
+training:
+  train_batch_size: 4
+  eval_batch_size: 8
+  gradient_accumulation_steps: 8     # effective batch = 32
+  max_seq_length: 128
+  num_epochs: 20
+  fp16: false   # 第 0 步唯一变量（原配置缺键 → 默认 True）
+  encoder_lr: 2.0e-5
+  other_lr: 2.0e-5
+  knowledge_lr: 1.0e-3
+  knowledge_warmup_epochs: 0
+  warmup_ratio: 0.1
+  cosine_schedule: false             # 线性 warmup + 线性衰减
+  cos_restart_steps: 2007
+  cos_restart_mult: 2
+  cos_eta_min: 1.0e-6
+  swa_start_epoch: 0
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  llrd_decay: 1.0                    # 关闭分层学习率（文献标准：同 lr）
+  no_postprocess_eval: true          # 训练期 best 选择使用干净 CRF 指标
+  gate_ce_start: 0.02
+  gate_ce_end: 0.005
+  fgm_epsilon: 0.0                   # 关闭 FGM
+  fgm_start_epoch: 2
+  ema_decay: 0.0                     # 关闭 EMA
+  ema_start_f1: 0.5
+  avg_checkpoint_count: 0
+  avg_checkpoint_interval: 500
+  avg_checkpoint_min_f1: 0.5
+  avg_checkpoint_dir: "avg_checkpoints"
+  logging_steps: 10
+  eval_steps: 100
+  checkpoint_save_steps: 1000
+  early_stopping_patience: 8
+  early_stopping_min_delta: 0.0
+  output_dir: "outputs/crf_char/seed42_fp32"
+  log_dir: "outputs/crf_char/seed42_fp32/logs"
+  seed: 42
+
+data:
+  dataset_name: "cluener2020"
+  data_dir: "data/raw"
+  processed_dir: "data/processed"
+  download_url: "https://github.com/CLUEbenchmark/CLUENER2020"

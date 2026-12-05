@@ -1,0 +1,36 @@
+﻿<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body>
+    <div class="result-panel">
+        <div class="result-comparison">
+            <div class="result-card">
+                <h3>✅ 有知识增强 (HowNet)</h3>
+                <div class="entity-text">{{ html_with_knowledge | safe }}</div>
+                <div class="entity-detail">
+                    <p>共识别 <strong>{{ entities_with_knowledge | length }}</strong> 个实体</p>
+                    <ul>
+                    {% for ent in entities_with_knowledge %}
+                        {% set color_map = {"address":"#FF6B6B","book":"#4ECDC4","company":"#45B7D1","game":"#96CEB4","government":"#FFEAA7","movie":"#DDA0DD","name":"#98D8C8","organization":"#F7DC6F","position":"#BB8FCE","scene":"#82E0AA"} %}
+                        <li>{{ ent.text }} — <span class="tag" style="background:{{ color_map.get(ent.type, '#999') }}">{{ ent.type }}</span> (score: {{ "%.3f"|format(ent.score) }})</li>
+                    {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="result-card">
+                <h3>❌ 无知识增强 (Baseline)</h3>
+                <div class="entity-text">{{ html_without_knowledge | safe }}</div>
+                <div class="entity-detail">
+                    <p>共识别 <strong>{{ entities_without_knowledge | length }}</strong> 个实体</p>
+                    <ul>
+                    {% for ent in entities_without_knowledge %}
+                        {% set color_map = {"address":"#FF6B6B","book":"#4ECDC4","company":"#45B7D1","game":"#96CEB4","government":"#FFEAA7","movie":"#DDA0DD","name":"#98D8C8","organization":"#F7DC6F","position":"#BB8FCE","scene":"#82E0AA"} %}
+                        <li>{{ ent.text }} — <span class="tag" style="background:{{ color_map.get(ent.type, '#999') }}">{{ ent.type }}</span> (score: {{ "%.3f"|format(ent.score) }})</li>
+                    {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

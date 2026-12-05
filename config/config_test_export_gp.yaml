@@ -1,0 +1,34 @@
+model:
+  encoder_name: data/models/chinese-roberta-wwm-ext-large
+  local_files_only: true
+  local_model_path: data/models/chinese-roberta-wwm-ext-large
+  hidden_size: 1024
+  dropout: 0.1
+  gradient_checkpointing: true
+  gp_inner_dim: 64
+  openconcepts_enabled: false
+training:
+  train_batch_size: 4
+  eval_batch_size: 8
+  gradient_accumulation_steps: 8
+  max_seq_length: 128
+  num_epochs: 20
+  encoder_lr: 2.0e-05
+  other_lr: 5.0e-05
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  fp16: false
+  logging_steps: 10
+  eval_steps: 100
+  checkpoint_save_steps: 1000
+  early_stopping_patience: 8
+  early_stopping_min_delta: 0.0
+  output_dir: outputs/gp_large_seed42
+  log_dir: outputs/gp_large_seed42/logs
+  seed: 42
+data:
+  dataset_name: cluener2020
+  data_dir: data/raw
+  processed_dir: data/processed
+  download_url: https://github.com/CLUEbenchmark/CLUENER2020

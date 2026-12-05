@@ -1,0 +1,24 @@
+﻿# 核心框架
+torch>=2.0.0
+transformers>=4.35.0
+datasets>=2.14.0
+
+# 数据处理
+numpy>=1.24.0
+tqdm>=4.65.0
+
+# Web 界面
+fastapi>=0.104.0
+uvicorn>=0.24.0
+jinja2>=3.1.0
+python-multipart>=0.0.6
+
+# 工具
+pyyaml>=6.0
+tensorboard>=2.14.0
+scikit-learn>=1.3.0
+
+# 知识增强 (Tencent 词向量)
+jieba>=0.42
+# 中文分词 (Tencent 词向量方案)
+jieba>=0.42

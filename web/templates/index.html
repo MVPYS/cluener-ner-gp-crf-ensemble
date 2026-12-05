@@ -1,0 +1,95 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识增强嵌套实体识别 - CLUENER2020</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔬 知识增强 + 嵌套实体识别</h1>
+            <p class="subtitle">Knowledge-Enhanced Nested Entity Recognition</p>
+            <p class="tagline">基于 BERT + HowNet 知识增强 + Span 检测 | CLUENER2020 基准</p>
+        </header>
+
+        <main>
+            <section class="input-section">
+                <form id="predict-form" method="post" action="/predict" onsubmit="return handleSubmit(event)">
+                    <div class="form-group">
+                        <label for="text">输入文本：</label>
+                        <textarea id="text" name="text" rows="4" placeholder="请输入中文文本，例如：阿里巴巴集团董事局主席马云出席世界互联网大会" required></textarea>
+                    </div>
+                    <div class="form-group inline">
+                        <label for="threshold">阈值：</label>
+                        <input type="range" id="threshold" name="threshold" min="0.1" max="0.9" step="0.05" value="0.5">
+                        <span id="threshold-value">0.5</span>
+                    </div>
+                    <button type="submit" class="btn-predict">🔍 识别实体</button>
+                </form>
+            </section>
+
+            <section class="legend-section">
+                <h3>CLUENER2020 实体类型图例 (10 种)</h3>
+                <div class="legend">
+                    <span class="legend-item" style="--color: #FF6B6B;">address 地址</span>
+                    <span class="legend-item" style="--color: #4ECDC4;">book 书名</span>
+                    <span class="legend-item" style="--color: #45B7D1;">company 公司</span>
+                    <span class="legend-item" style="--color: #96CEB4;">game 游戏</span>
+                    <span class="legend-item" style="--color: #FFEAA7;">government 政府</span>
+                    <span class="legend-item" style="--color: #DDA0DD;">movie 电影</span>
+                    <span class="legend-item" style="--color: #98D8C8;">name 姓名</span>
+                    <span class="legend-item" style="--color: #F7DC6F;">organization 组织</span>
+                    <span class="legend-item" style="--color: #BB8FCE;">position 职位</span>
+                    <span class="legend-item" style="--color: #82E0AA;">scene 景点</span>
+                </div>
+            </section>
+
+            <section id="result-section" class="result-section" style="display:none;">
+                <h2>📊 识别结果</h2>
+                <div id="result-content"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>毕业设计 · 知识增强 + 嵌套实体识别 · CLUENER2020</p>
+        </footer>
+    </div>
+
+    <script>
+        const thresholdInput = document.getElementById("threshold");
+        const thresholdValue = document.getElementById("threshold-value");
+        thresholdInput.addEventListener("input", function() {
+            thresholdValue.textContent = this.value;
+        });
+
+        async function handleSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const submitBtn = form.querySelector(".btn-predict");
+            const resultSection = document.getElementById("result-section");
+            const resultContent = document.getElementById("result-content");
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "⏳ 识别中...";
+            resultSection.style.display = "none";
+
+            try {
+                const response = await fetch("/predict", { method: "POST", body: formData });
+                const html = await response.text();
+                resultContent.innerHTML = html;
+                resultSection.style.display = "block";
+            } catch (error) {
+                resultContent.innerHTML = '<div class="result-error">请求失败: ' + error.message + '</div>';
+                resultSection.style.display = "block";
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "🔍 识别实体";
+            }
+            return false;
+        }
+    </script>
+</body>
+</html>

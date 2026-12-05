@@ -1,0 +1,67 @@
+﻿# ============================================================
+# 鐭ヨ瘑澧炲己 GlobalPointer + OpenConcepts锛堢 5 鐭ヨ瘑閫氶亾锛?# 涓?config_large_globalpointer_knowledge.yaml 鍞竴鍖哄埆 = 鍚敤 OpenConcepts 姒傚康閫氶亾
+# 閫氶亾: HowNet + Gazetteer + GeoNames + OpenConcepts锛堣瘝鍚戦噺鏂囦欢缂哄け锛岃嚜鍔ㄨ烦杩囷級
+# 鐢ㄦ硶:
+#   python scripts\train_globalpointer.py --config config\config_large_globalpointer_openconcepts.yaml
+# 璇勪及:
+#   python scripts\evaluate_globalpointer.py --config config\config_large_globalpointer_openconcepts.yaml ^
+#          --checkpoint outputs\gp_char\seed42_oc\best_model.pt ^
+#          --output outputs\gp_char\gp_char_oc_result.json
+# ============================================================
+model:
+  encoder_name: "data/models/chinese-roberta-wwm-ext-large"
+  local_files_only: true
+  local_model_path: "data/models/chinese-roberta-wwm-ext-large"
+  hidden_size: 1024
+  dropout: 0.10
+  gradient_checkpointing: true
+  gp_inner_dim: 64
+  # === 鐭ヨ瘑澧炲己锛堝洓閫氶亾 + 閫愮被鍨嬮棬鎺э級 ===
+  knowledge_dim: 128
+  word_embed_dim: 300
+  word_embed_path: "data/models/cc.zh.300.vec"
+  sememe_dim: 64
+  max_sememe_vocab: 5000
+  word_inject_layer: 6
+  gazetteer_dim: 64
+  gazetteer_vocab: 8
+  gazetteer_weight: 0.1
+  gazetteer_word_enabled: true
+  geonames_dim: 128
+  geonames_weight: 0.1
+  geonames_data_dir: "data/geonames"
+  geonames_cache: "data/processed/geonames_cache.json"
+  # === 閫氶亾 5: OpenConcepts 姒傚康鐭ヨ瘑 ===
+  openconcepts_enabled: false
+  openconcepts_dim: 128
+  openconcepts_weight: 0.1
+  openconcepts_min_score: 0.5
+  openconcepts_data_dir: "data/openconcepts"
+  openconcepts_cache: "data/processed/openconcepts_cache.json"
+  gp_gate_ce_weight: 0.02          # 闂ㄦ帶棰勬祴鍣ㄨ緟鍔╃洃鐫?
+training:
+  train_batch_size: 4
+  eval_batch_size: 8
+  gradient_accumulation_steps: 8     # effective batch = 32
+  max_seq_length: 128
+  num_epochs: 20
+  encoder_lr: 2.0e-5
+  other_lr: 5.0e-5                   # GlobalPointer 澶?  knowledge_lr: 3.0e-4               # 鐭ヨ瘑娉ㄥ叆妯″潡锛坘_ 鍓嶇紑鍙傛暟锛?  warmup_ratio: 0.1
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  fp16: false
+  logging_steps: 10
+  eval_steps: 100
+  checkpoint_save_steps: 1000
+  early_stopping_patience: 8
+  early_stopping_min_delta: 0.0
+  output_dir: "outputs/gp_char/seed42_nooc"
+  log_dir: "outputs/gp_char/seed42_nooc/logs"
+  seed: 42
+
+data:
+  dataset_name: "cluener2020"
+  data_dir: "data/raw"
+  processed_dir: "data/processed"
+  download_url: "https://github.com/CLUEbenchmark/CLUENER2020"
+

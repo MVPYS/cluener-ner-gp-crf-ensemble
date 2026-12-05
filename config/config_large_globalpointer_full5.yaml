@@ -1,0 +1,70 @@
+# ============================================================
+# 知识增强 GlobalPointer：完整五通道（词向量 + HowNet + Gazetteer + GeoNames + OpenConcepts）
+# 与 config_large_globalpointer_knowledge.yaml 唯一区别 = 启用 OpenConcepts 概念通道
+# 通道: 词向量(cc.zh.300.vec, 24,518 词) + HowNet + Gazetteer + GeoNames + OpenConcepts
+# 用法:
+#   python scripts\train_globalpointer.py --config config\config_large_globalpointer_openconcepts.yaml
+# 评估:
+#   python scripts\evaluate_globalpointer.py --config config\config_large_globalpointer_openconcepts.yaml ^
+#          --checkpoint outputs\gp_char\seed42_oc\best_model.pt ^
+#          --output outputs\gp_char\gp_char_oc_result.json
+# ============================================================
+model:
+  encoder_name: "data/models/chinese-roberta-wwm-ext-large"
+  local_files_only: true
+  local_model_path: "data/models/chinese-roberta-wwm-ext-large"
+  hidden_size: 1024
+  dropout: 0.10
+  gradient_checkpointing: true
+  gp_inner_dim: 64
+  # === 知识增强（四通道 + 逐类型门控） ===
+  knowledge_dim: 128
+  word_embed_dim: 300
+  word_embed_path: "data/models/cc.zh.300.vec"
+  sememe_dim: 64
+  max_sememe_vocab: 5000
+  word_inject_layer: 6
+  gazetteer_dim: 64
+  gazetteer_vocab: 8
+  gazetteer_weight: 0.1
+  gazetteer_word_enabled: true
+  geonames_dim: 128
+  geonames_weight: 0.1
+  geonames_data_dir: "data/geonames"
+  geonames_cache: "data/processed/geonames_cache.json"
+  # === 通道 5: OpenConcepts 概念知识 ===
+  openconcepts_enabled: true
+  openconcepts_dim: 128
+  openconcepts_weight: 0.1
+  openconcepts_min_score: 0.5
+  openconcepts_data_dir: "data/openconcepts"
+  openconcepts_cache: "data/processed/openconcepts_cache.json"
+  gp_gate_ce_weight: 0.02          # 门控预测器辅助监督
+
+training:
+  train_batch_size: 4
+  eval_batch_size: 8
+  gradient_accumulation_steps: 8     # effective batch = 32
+  max_seq_length: 128
+  num_epochs: 20
+  encoder_lr: 2.0e-5
+  other_lr: 5.0e-5                   # GlobalPointer 头
+  knowledge_lr: 3.0e-4               # 知识注入模块（k_ 前缀参数）
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  fp16: false
+  logging_steps: 10
+  eval_steps: 100
+  checkpoint_save_steps: 1000
+  early_stopping_patience: 8
+  early_stopping_min_delta: 0.0
+  output_dir: "outputs/gp_char/seed42_full5"
+  log_dir: "outputs/gp_char/seed42_full5/logs"
+  seed: 42
+
+data:
+  dataset_name: "cluener2020"
+  data_dir: "data/raw"
+  processed_dir: "data/processed"
+  download_url: "https://github.com/CLUEbenchmark/CLUENER2020"

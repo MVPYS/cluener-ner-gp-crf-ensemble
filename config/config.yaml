@@ -1,0 +1,97 @@
+﻿model:
+  encoder_name: "data/models/chinese-roberta-wwm-ext-large"
+  local_files_only: true
+  local_model_path: "data/models/chinese-roberta-wwm-ext-large"
+  hidden_size: 1024
+  dropout: 0.20
+  num_labels: 21
+  gradient_checkpointing: false
+  # BiLSTM 特征编码开关
+  bilstm_enabled: false
+  bilstm_hidden_size: 256
+  bilstm_num_layers: 1
+  bilstm_dropout: 0.20
+  # 知识增强配置 (词向量)
+  knowledge_dim: 128
+  word_embed_dim: 300
+  word_embed_path: "data/models/cc.zh.300.vec"
+  # HowNet 义原知识
+  sememe_dim: 64
+  max_sememe_vocab: 5000
+  # 辅助 loss 权重 (设为 0 可做消融实验)
+  span_loss_weight: 0.10       # 保留 Span loss 监督，重点观察是否随训练下降
+  aux_loss_weight: 0.05
+  # 分层注入: 词向量注入 BERT layer 4，HowNet 注入顶层
+  word_inject_layer: 2
+  # Gazetteer 地址地名词典
+  gazetteer_dim: 64                  # learnable embedding 维度
+  gazetteer_vocab: 8                # 离散地址类型数 (0-7)
+  gazetteer_weight: 0.1             # 注入词向量通道的强度
+  gazetteer_word_enabled: false       # 暂时关闭 Gazetteer 地名词向量通道
+  # GeoNames 地理知识图谱 (address/scene 实体属性知识)
+  geonames_dim: 128               # 百科属性知识向量维度
+  geonames_weight: 0.1            # 注入词向量通道的强度
+  geonames_data_dir: "data/geonames"  # GeoNames 数据目录 (自动下载)
+  geonames_cache: "data/processed/geonames_cache.json"  # 构建后缓存 (自动生成)
+  # OpenConcepts 实体概念知识图谱 (非地理实体的类型/概念知识, 与 GeoNames 互补)
+  openconcepts_enabled: true        # 关闭后模型结构与旧 checkpoint 一致 (消融/兼容开关)
+  openconcepts_dim: 128             # 概念知识向量维度
+  openconcepts_weight: 0.1          # 注入词向量通道的强度
+  openconcepts_min_score: 0.5       # 概念置信度过滤阈值
+  openconcepts_data_dir: "data/openconcepts"  # dump 数据目录 (自动下载)
+  openconcepts_cache: "data/processed/openconcepts_cache.json"  # 构建后缓存 (自动生成)
+  # Scene 边界感知辅助 loss
+  scene_boundary_loss_weight: 0.05    # 回退到 0.6833 基线配置
+  # R-Drop 正则化: 两次 forward KL 散度约束
+  rdrop_weight: 0.30
+  rdrop_dropout: 0.3
+  # Label smoothing: 仅作用于辅助 CE loss (不影响 CRF)
+  label_smoothing: 0.0       # 关闭 (Bug 2: CRF + smoothing = 灾难)
+
+training:
+  train_batch_size: 16
+  eval_batch_size: 32
+  gradient_accumulation_steps: 2     # effective batch = 32
+  max_seq_length: 128
+  num_epochs: 30
+  encoder_lr: 2.0e-5
+  other_lr: 3.0e-5
+  knowledge_lr: 1.0e-3
+  knowledge_warmup_epochs: 1        # 缩短: 让知识更快参与训练
+  warmup_ratio: 0.05
+  # 线性 warmup + linear decay（按 optimizer update 数计算）
+  cosine_schedule: false
+  cos_restart_steps: 2007            # 仅 cosine_schedule=true 时使用
+  cos_restart_mult: 2                # 仅 cosine_schedule=true 时使用
+  cos_eta_min: 1.0e-6               # 仅 cosine_schedule=true 时使用
+  # SWA 权重平均 (从第 30 epoch 开始)
+  swa_start_epoch: 0
+  weight_decay: 0.02
+  max_grad_norm: 1.0
+  # GateCE 线性退火
+  gate_ce_start: 0.02
+  gate_ce_end: 0.005                  # 恢复 GateCE 监督，保持小权重退火
+  # FGM 对抗训练
+  fgm_epsilon: 0.1                  # 保守扰动
+  fgm_start_epoch: 2                # 前 2 个 epoch 关闭 FGM，warmup 结束后再开启
+  # EMA：best 达到阈值后开始短窗口平滑
+  ema_decay: 0.999
+  ema_start_f1: 0.5
+  avg_checkpoint_count: 0
+  avg_checkpoint_interval: 500        # 每隔 500 个 optimizer update 采样一次候选
+  avg_checkpoint_min_f1: 0.5          # F1 低于该值的早期 checkpoint 不参与平均
+  avg_checkpoint_dir: "avg_checkpoints"
+  logging_steps: 10
+  eval_steps: 100
+  checkpoint_save_steps: 1000        # 定期保存 checkpoint-latest.pt，便于断点恢复
+  early_stopping_patience: 10      # eval_steps=100, 容忍 10 次评估无提升
+  early_stopping_min_delta: 0.0    # 任何正提升都算新 best
+  output_dir: "outputs"
+  log_dir: "logs"
+  seed: 42
+
+data:
+  dataset_name: "cluener2020"
+  data_dir: "data/raw"
+  processed_dir: "data/processed"
+  download_url: "https://github.com/CLUEbenchmark/CLUENER2020"

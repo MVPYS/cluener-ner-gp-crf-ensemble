@@ -1,0 +1,254 @@
+﻿* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+    background: #f5f7fa;
+    color: #333;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    padding: 30px 0;
+    border-bottom: 2px solid #e8ecf1;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 28px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: #666;
+    margin: 5px 0;
+}
+
+.tagline {
+    font-size: 13px;
+    color: #999;
+}
+
+.input-section {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #444;
+}
+
+.form-group.inline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.form-group.inline label {
+    margin-bottom: 0;
+}
+
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 15px;
+    resize: vertical;
+    transition: border-color 0.2s;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+input[type="range"] {
+    flex: 1;
+    max-width: 200px;
+}
+
+#threshold-value {
+    font-weight: 600;
+    color: #667eea;
+}
+
+.btn-predict {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.btn-predict:hover {
+    opacity: 0.9;
+}
+
+.btn-predict:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.legend-section {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    margin-bottom: 20px;
+}
+
+.legend-section h3 {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.legend-item {
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--color, #eee);
+    color: #333;
+    opacity: 0.8;
+}
+
+.result-section {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    margin-bottom: 20px;
+}
+
+.result-section h2 {
+    font-size: 20px;
+    margin-bottom: 16px;
+    color: #444;
+}
+
+.result-panel {
+    width: 100%;
+}
+
+.result-comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+@media (max-width: 768px) {
+    .result-comparison {
+        grid-template-columns: 1fr;
+    }
+}
+
+.result-card {
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid #e8ecf1;
+}
+
+.result-card h3 {
+    font-size: 15px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e8ecf1;
+}
+
+.entity-text {
+    font-size: 16px;
+    line-height: 2.2;
+    padding: 12px;
+    background: #fafbfc;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    word-break: break-all;
+}
+
+.entity-detail {
+    font-size: 13px;
+    color: #666;
+}
+
+.entity-detail ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 8px;
+}
+
+.entity-detail li {
+    padding: 4px 0;
+    font-size: 13px;
+}
+
+.tag {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.result-error {
+    padding: 20px;
+    color: #e74c3c;
+    background: #fdf0ef;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.sub {
+    vertical-align: sub;
+    font-size: 10px;
+}
+
+.entity {
+    position: relative;
+    display: inline;
+    cursor: help;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #999;
+    font-size: 13px;
+}

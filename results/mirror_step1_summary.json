@@ -1,0 +1,26 @@
+{
+  "final(epoch4)": {
+    "config": "config/config_large_clean_crf_fp32_final4.yaml",
+    "checkpoint": "outputs/crf_char/seed42_fp32_final4\\final_model.pt",
+    "dev_strict_micro": 0.8036,
+    "dev_p": 0.7891,
+    "dev_r": 0.8187,
+    "official_macro": 0.8039,
+    "official_test_macro": 0.8065,
+    "tp": 2515,
+    "fp": 672,
+    "fn": 557
+  },
+  "best(dev选优)": {
+    "config": "config/config_large_clean_crf_fp32_final4.yaml",
+    "checkpoint": "outputs/crf_char/seed42_fp32_final4\\best_model.pt",
+    "dev_strict_micro": 0.8051,
+    "dev_p": 0.786,
+    "dev_r": 0.8252,
+    "official_macro": 0.8075,
+    "official_test_macro": 0.8102,
+    "tp": 2535,
+    "fp": 690,
+    "fn": 537
+  }
+}
