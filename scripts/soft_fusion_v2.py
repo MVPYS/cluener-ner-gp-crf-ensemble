@@ -201,11 +201,12 @@ def main():
     M = d["gp"].shape[1]
     print(f"样本 {n}，候选 {len(d['sid'])}（{len(d['sid'])/n:.1f}/句），GP 路数 {M}", flush=True)
 
-    gold_sets = []
-    for s in range(n):
-        rows = np.nonzero(samples[s]["gold"])[0]
-        gold_sets.append({(int(samples[s]["start"][r]), int(samples[s]["end"][r]),
-                           TYPE_NAMES[int(samples[s]["tid"][r])]) for r in rows})
+    # 评估用完整 dev gold（不能用候选表 gold 标记：那只覆盖候选并集内的 gold）
+    import json as _json
+    _dev = _json.load(open(os.path.join(ROOT, "data/processed/dev.json"), encoding="utf-8"))
+    gold_sets = [{(int(e[0]), int(e[1]), e[2]) for e in s.get("entities", []) if len(e) == 3}
+                 for s in _dev]
+    assert len(gold_sets) == n
 
     rng = np.random.RandomState(42)
     perm = rng.permutation(n)

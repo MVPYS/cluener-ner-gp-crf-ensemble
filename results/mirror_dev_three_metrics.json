@@ -1,0 +1,12 @@
+{
+  "dev_strict_micro": 0.7999,
+  "dev_p": 0.785,
+  "dev_r": 0.8154,
+  "official_macro": 0.802,
+  "official_string_micro": 0.8022,
+  "official_test_macro": 0.8041,
+  "tp": 2505,
+  "fp": 686,
+  "fn": 567,
+  "checkpoint": "E:\\毕业设计\\知识增强 + 嵌套实体(NER)\\NER-Knowledge-Enhancement\\outputs/official_tf_mirror\\final_model.pt"
+}
